@@ -4,11 +4,14 @@ Usage: @include('components.program-card', ['program' => $program])
 --}}
 
 @php
-  $typeLabel = match ($program['type'] ?? '') {
-    'cardio' => 'Cardio Tennis',
+  $typeLabel = match (true) {
+    ($program['subtype'] ?? null) === 'travel_team' => 'Travel Team',
+    ($program['type'] ?? '') === 'cardio' => 'Cardio Tennis',
     default => ucfirst($program['type'] ?? ''),
   };
   $accentColor = $accent['card-bg'] ?? $program['ball_color'];
+  // Listed product with no current (non-archived) session.
+  $outOfSeason = empty($program['sessions']);
   $iconUrl = isset($accent['icon']) ? Vite::asset('resources/images/' . $accent['icon']) : null;
 @endphp
 
@@ -29,7 +32,7 @@ Usage: @include('components.program-card', ['program' => $program])
       @if ($iconUrl)
         <img src="{{ $iconUrl }}" alt="" class="w-8 h-8 shrink-0" aria-hidden="true">
       @endif
-      <h2 class="font-display text-[24px] tracking-wide leading-none text-stone-900 m-0">
+      <h2 class="font-sans font-bold text-[24px] tracking-[-0.01em] leading-none text-stone-900 m-0">
         {{ $program['name'] }}
       </h2>
       <span
@@ -62,6 +65,19 @@ Usage: @include('components.program-card', ['program' => $program])
 
   {{-- Footer --}}
   <div class="px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
+    @if ($outOfSeason)
+      {{-- Nothing scheduled: a note instead of the schedule toggle and flyer. --}}
+      {{-- items-start + mt-0.5 centres the icon on the first line's cap height
+           (12px DM Sans, 18px line), and keeps it there if the text wraps. --}}
+      <p class="flex items-start gap-1.5 text-[12px] leading-[18px] font-medium text-stone-500 m-0" data-testid="no-sessions-notice">
+        <svg class="shrink-0 mt-0.5" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.3" />
+          <path d="M8 7.25v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+          <circle cx="8" cy="4.9" r="0.9" fill="currentColor" />
+        </svg>
+        <span>No sessions currently scheduled &mdash; check back soon for dates.</span>
+      </p>
+    @else
     <div class="flex items-center gap-3 flex-wrap">
       <button
         class="inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-500 hover:text-stone-800 rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors"
@@ -85,19 +101,32 @@ Usage: @include('components.program-card', ['program' => $program])
         </a>
       @endif
     </div>
-    <a href="{{ $program['product_url'] }}"
-      class="inline-block bg-blue-900 hover:bg-blue-950 text-white rounded-lg px-5 py-2 text-[12px] font-bold tracking-widest uppercase transition-colors no-underline"
-      aria-label="Register for {{ $program['name'] }}">
-      Register &rarr;
-    </a>
+    @endif
+    @if ($outOfSeason)
+      {{-- Nothing scheduled: same "Out of Season" treatment as the store grid. --}}
+      <span
+        class="inline-block bg-stone-100 text-stone-400 rounded-lg px-5 py-2 text-[12px] font-bold tracking-widest uppercase cursor-default select-none"
+        aria-label="{{ $program['name'] }} is out of season">
+        Out of Season
+      </span>
+    @else
+      <a href="{{ $program['product_url'] }}"
+        class="inline-block bg-blue-900 hover:bg-blue-950 text-white rounded-lg px-5 py-2 text-[12px] font-bold tracking-widest uppercase transition-colors no-underline"
+        aria-label="Register for {{ $program['name'] }}">
+        Register &rarr;
+      </a>
+    @endif
   </div>
 
   {{-- Schedule drawer --}}
-  @include('components.schedule-drawer', [
-    'schedule' => $program['schedule'],
-    'sessions' => $program['sessions'],
-    'season' => $program['season'],
-    'accentColor' => $accentColor,
-  ])
+  @unless ($outOfSeason)
+    @include('components.schedule-drawer', [
+      'schedule' => $program['schedule'],
+      'sessions' => $program['sessions'],
+      'packages' => $program['packages'] ?? [],
+      'season' => $program['season'],
+      'accentColor' => $accentColor,
+    ])
+  @endunless
 
 </article>

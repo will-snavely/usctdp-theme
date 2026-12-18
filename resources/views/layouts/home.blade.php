@@ -23,7 +23,7 @@
     <div class="home-page-bg min-h-screen relative flex flex-col">
       <div class="absolute top-0 left-0 w-full h-18 bg-[#f4f4f4] pattern-grid"></div>
       <div class="flex-grow relative z-10">
-        <main id="main" class="main flex-grow w-full max-w-screen-xl mx-auto px-6 lg:px-12">
+        <main id="main" class="main flex-grow w-full max-w-screen-xl 2xl:max-w-[1600px] mx-auto px-6 lg:px-12">
 
           {{-- ── Mobile carousel (hidden on sm+) ─────────────────────────────── --}}
           <div class="sm:hidden w-full" x-cloak x-data="{
@@ -162,7 +162,7 @@
           {{-- ── Desktop three-column layout (hidden on mobile) ──────────────── --}}
           <section class="hidden sm:flex flex-wrap justify-center items-end gap-6">
             {{-- Card 1: Belong --}}
-            <x-call-to-action class="min-w-[280px] max-w-[350px] duration-300 translate-y-0 hover:-translate-y-2"
+            <x-call-to-action class="min-w-[280px] max-w-[350px] 2xl:max-w-[480px] duration-300 translate-y-0 hover:-translate-y-2"
               title="Belong" :image="Vite::asset('resources/images/home3.png')" buttonText="About Us"
               buttonLink="/about">
               <x-slot:subtitle>
@@ -174,7 +174,7 @@
             </x-call-to-action>
 
             <x-call-to-action featured title="Become"
-              class="min-w-[280px] max-w-[350px] duration-300 translate-y-0 hover:-translate-y-2"
+              class="min-w-[280px] max-w-[350px] 2xl:max-w-[480px] duration-300 translate-y-0 hover:-translate-y-2"
               :image="Vite::asset('resources/images/home2.png')" buttonText="Book a Clinic" delay="0.3s"
               buttonLink="/shop">
               <x-slot:subtitle>
@@ -186,7 +186,7 @@
             </x-call-to-action>
 
             <x-call-to-action title="Believe"
-              class="min-w-[280px] max-w-[350px] duration-300 translate-y-0 hover:-translate-y-2"
+              class="min-w-[280px] max-w-[350px] 2xl:max-w-[480px] duration-300 translate-y-0 hover:-translate-y-2"
               :image="Vite::asset('resources/images/home1.png')" buttonText="Success Stories" delay="0.6s"
               buttonLink="/successes">
               <x-slot:subtitle>

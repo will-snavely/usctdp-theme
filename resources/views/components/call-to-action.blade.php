@@ -24,8 +24,8 @@
     <h2 @class([
         'transition-all duration-500',
         'logo-text-main font-black uppercase -mt-8 z-10 text-white tracking-tighter',
-        'text-4xl md:text-6xl italic' => $featured,
-        'text-4xl md:text-5xl' => !$featured,
+        'text-4xl md:text-6xl 2xl:text-7xl italic' => $featured,
+        'text-4xl md:text-5xl 2xl:text-6xl' => !$featured,
         'group-hover:drop-shadow-[0_0_15px_rgba(223,255,79,0.5)]'
     ])>
       <span>{{ $title }}</span>
@@ -49,7 +49,9 @@
     </h3>
 
     @if(isset($description))
-      <p class="mt-4 text-sm text-slate-300 text-center leading-relaxed">
+      {{-- min-h-[2lh]: the cards line up on their bottom edge, so a
+           description that fits on one line would drop its card lower. --}}
+      <p class="mt-4 min-h-[2lh] text-sm text-slate-300 text-center leading-relaxed">
         {{ $description }}
       </p>
     @endif

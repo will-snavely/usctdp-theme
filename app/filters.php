@@ -34,6 +34,29 @@ add_action('wp_enqueue_scripts', function () {
 });
 
 /**
+ * Web fonts from Google: Bebas Neue and DM Mono (the --font-display/-mono
+ * theme tokens in app.css). DM Sans is self-hosted from app.css instead -
+ * see the @font-face there.
+ */
+add_action('wp_enqueue_scripts', function () {
+    // null version: a ?ver= query would change Google's URL for nothing.
+    wp_enqueue_style(
+        'usctdp-fonts',
+        'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap',
+        [],
+        null
+    );
+});
+
+add_filter('wp_resource_hints', function (array $urls, string $relation) {
+    if ($relation === 'preconnect') {
+        $urls[] = ['href' => 'https://fonts.googleapis.com'];
+        $urls[] = ['href' => 'https://fonts.gstatic.com', 'crossorigin'];
+    }
+    return $urls;
+}, 10, 2);
+
+/**
  * Update Cart Count via AJAX
  *
  * Markup here must stay byte-for-byte structurally in sync with the desktop

@@ -1,6 +1,9 @@
 {{--
 Component: schedule-drawer
 $schedule array Grouped by day: [{day, day_full, times[]}, ...]
+$sessions array [{title, start_date, end_date, note?, price_note?}, ...] (price_note: camps)
+$packages array Travel teams only, shown in place of $schedule:
+  [{name, camp_days, matches, options: [{camp, price, schedule_text}]}, ...]
 $season string
 $accentColor string Optional. Hex color used to accent session markers; falls back to a default blue.
 
@@ -12,9 +15,9 @@ Relies on scheduleOpen from the parent program-card x-data scope.
   <div class="px-6 py-4">
 
     <p class="font-mono text-[10px] uppercase tracking-[2px] text-stone-500 mb-3 pb-2 border-b border-stone-200">
-      {{ ucfirst($season !== 'both' ? $season : 'Current') }} Schedule
+      {{ ucfirst(!empty($season) && $season !== 'both' ? $season : 'Current') }} Schedule
     </p>
-    
+
     @if(count($sessions) > 0)
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-5">
         @foreach($sessions as $session)
@@ -31,6 +34,15 @@ Relies on scheduleOpen from the parent program-card x-data scope.
               </svg>
               {{ $session['start_date'] }} &ndash; {{ $session['end_date'] }}
             </p>
+            @if(!empty($session['price_note']))
+              <p class="flex items-center gap-1.5 text-[12px] font-medium text-stone-600 mt-1">
+                <svg class="shrink-0" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M8.6 1.5H14.5v5.9l-7 7-5.9-5.9 7-7Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                  <circle cx="11.25" cy="4.75" r="1" fill="currentColor" />
+                </svg>
+                {{ $session['price_note'] }}
+              </p>
+            @endif
             @if(!empty($session['note']))
               <p class="flex items-start gap-1.5 text-[12px] text-stone-600 leading-snug mt-1.5">
                 <svg class="shrink-0 mt-0.5" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -46,7 +58,41 @@ Relies on scheduleOpen from the parent program-card x-data scope.
       </div>
     @endif
 
-    @if(count($schedule) > 0)
+    @if(!empty($packages))
+      <div class="flex flex-col gap-3">
+        @foreach($packages as $package)
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 mb-1.5">
+              {{ $package['name'] }}
+              @php
+                $includes = array_filter([
+                  !empty($package['camp_days']) ? $package['camp_days'] . ' camp days' : null,
+                  !empty($package['matches']) ? $package['matches'] . ' matches' : null,
+                ]);
+              @endphp
+              @if($includes)
+                <span class="normal-case tracking-normal font-medium text-stone-400">
+                  &middot; {{ implode(' + ', $includes) }}
+                </span>
+              @endif
+            </p>
+            <div class="flex flex-wrap gap-2">
+              @foreach($package['options'] as $option)
+                <span class="inline-flex flex-col gap-0.5 min-w-[9.5rem] bg-white border-[1.5px] border-stone-200 rounded-md px-3 py-1.5 text-[12px] text-stone-800">
+                  <span class="flex items-baseline justify-between gap-3">
+                    <span class="font-semibold">{{ $option['camp'] }}</span>
+                    <span class="font-semibold text-stone-600">{{ $option['price'] }}</span>
+                  </span>
+                  @if(!empty($option['schedule_text']))
+                    <span class="text-[11px] text-stone-500">{{ $option['schedule_text'] }}</span>
+                  @endif
+                </span>
+              @endforeach
+            </div>
+          </div>
+        @endforeach
+      </div>
+    @elseif(count($schedule) > 0)
       <div class="flex flex-col gap-3">
         @foreach($schedule as $day => $dayInfo)
           @if(count($dayInfo['times']) > 0)
